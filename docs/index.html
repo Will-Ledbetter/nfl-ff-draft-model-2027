@@ -427,14 +427,14 @@ function renderModel(){
   plain(b, 'On average the blend is off by '+f1(mo.blend.mae)+' points a season, against '+f1(mo.baseline.mae)+' for "same pace as last year". It also orders players better: '+pc(mo.blend.top12_hit)+' of its top 12 at each position finish in the real top 12, against '+pc(mo.baseline.top12_hit)+'. The blend beat the baseline in '+M.wins+' of '+W+' backtest seasons.');
   // 3 per season chart
   b = mcard('Backtest by season');
-  { const S = R.seasons_table, w = 560, h = 230, L = 38, T = 14, Bm = 28, Rr = 12; const lo = Math.floor(Math.min(...S.map(d=>Math.min(d.model,d.baseline)))/5)*5-5, hi = Math.ceil(Math.max(...S.map(d=>Math.max(d.model,d.baseline)))/5)*5+5;
+  { const S = R.seasons_table, w = 560, h = 250, L = 38, T = 36, Bm = 28, Rr = 12; const lo = Math.floor(Math.min(...S.map(d=>Math.min(d.model,d.baseline)))/5)*5-5, hi = Math.ceil(Math.max(...S.map(d=>Math.max(d.model,d.baseline)))/5)*5+5;
     const X = i => L + i*(w-L-Rr)/(S.length-1), Y = v => T + (hi-v)*(h-T-Bm)/(hi-lo);
     const svg = sv('svg', {viewBox:'0 0 '+w+' '+h, width:'100%', class:'chart', role:'img', 'aria-label':'Mean absolute error by season, model vs baseline'});
     for (let v = lo; v <= hi; v += 5){ svg.append(sv('line',{x1:L,x2:w-Rr,y1:Y(v),y2:Y(v),stroke:'var(--line)'}), sv('text',{x:L-6,y:Y(v)+3,'text-anchor':'end'}, v)); }
     const path = k => 'M'+S.map((d,i)=>X(i)+','+Y(d[k])).join('L');
     svg.append(sv('path',{d:path('baseline'),fill:'none',stroke:'var(--mute)','stroke-width':1.8,'stroke-dasharray':'5 4'}), sv('path',{d:path('model'),fill:'none',stroke:'var(--accent)','stroke-width':2.4}));
     S.forEach((d,i) => { svg.append(sv('circle',{cx:X(i),cy:Y(d.model),r:3,fill:'var(--accent)'}), sv('text',{x:X(i),y:h-10,'text-anchor':'middle'}, d.season)); });
-    svg.append(sv('text',{x:L+6,y:T+10,class:'lbl'},'Average miss, points (lower is better).  Gold: model.  Dashed: baseline.')); b.append(svg); }
+    svg.append(sv('text',{x:L,y:16,class:'lbl'},'Average miss, points (lower is better).  Gold: model.  Dashed: baseline.')); b.append(svg); }
   plain(b, 'Each dot is a season the model had never seen: it was trained only on earlier years. Staying below the dashed line every year is the point; a model that wins once can be luck.');
   // 4 importance
   b = mcard('What drives the predictions');
@@ -445,11 +445,6 @@ function renderModel(){
   b = mcard('What each kind of information adds');
   mtable(b, ['Inputs available (cumulative)','MAE (pts)','Change'], R.ablation.map((a,i) => [(i?'+ ':'')+a.added, f1(a.mae), i ? (a.mae-R.ablation[i-1].mae>0?'+':'')+(a.mae-R.ablation[i-1].mae).toFixed(2) : '']));
   plain(b, 'Feature families were added one at a time and the whole backtest re-run. Every step is small, which is normal for sports data. Earlier seasons and team context help most; snap counts and injury reports added nothing measurable on top of the rest.');
-  // 5b experiment: ideas from a fantasy league
-  if (DATA.qbout){ const Q = DATA.qbout; b = mcard('Experiment: coach style, defense, committees and QB injuries');
-    plain(b, 'Friends in my league suggested four ideas: bold coaches, running back committees, offense and defense strength, and quarterback injuries hurting everyone else. I built a team-level version of each from play-by-play data (4th-down go rate, pass tendency, pace, expected points added, the lead back\u2019s share of carries, and how often the main quarterback missed games) and added them to the backtest.');
-    plain(b, 'Result: none of them improved the predictions. The last four rows of the table above show each family being added, and each left the average miss flat or slightly worse. Last season\u2019s production already reflects most of what these ideas describe. They stay out of the model; I kept the test because a clean negative result is still a result.');
-    plain(b, 'One idea does hold up as a fact: across '+Q.team_seasons_compared+' team seasons, a team scored about '+Q.within_team_points_drop.toFixed(1)+' fewer points per game when its main quarterback missed the game. That is a real effect, but it cannot be predicted ahead of time, so it is a risk to weigh at the draft, not an input. Limit: coach boldness is measured at team level, not by coach name.'); }
   // 6 by position
   b = mcard('Accuracy by position');
   mtable(b, ['Position','Player-seasons','Baseline MAE','Model MAE','Rank corr.'], ['QB','RB','WR','TE'].map(p => { const d = R.by_position[p]; return [p, d.n.toLocaleString(), f1(d.baseline), f1(d.model), d.spearman.toFixed(2)]; }));
