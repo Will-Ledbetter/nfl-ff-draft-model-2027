@@ -1,0 +1,8 @@
+pandas
+numpy
+scikit-learn
+matplotlib
+jupyterlab
+pyarrow
+nfl_data_py
+scipy
